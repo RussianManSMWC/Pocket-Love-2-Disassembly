@@ -1,0 +1,590 @@
+######################################################################################
+Do YOU want to make new super cool advanced scripts for the game?
+Do YOU want to create brand new scenarios and events for the game?
+Do YOU want to understand what the hell is going on?
+Then this guide is for YOU!! Yes, YOU!! Not anyone else, but YOU!!
+
+######################################################################################
+###################VARIABLE OR FIXED VALUE EXPLANATION
+
+Before we delve into things, there's a concept of "variable value" or "fixed value" for most of the commands.
+
+First, "variable value" refers to a value fetched from a variable, or in other words, the game's RAM that the scripting has access to.
+The game's script-accessible RAM range is everything after CurrentSave_DaysPassed (the more precise range is between CurrentSave_DaysPassed and CurrentSave_DaysPassed+($7FFF*2), which covers a lot of the memory).
+Each variable is 16-bits in size, even if it only uses the 8 lower bits.
+
+If the command's description specifies that the argument is a "variable", that means it takes the variable's name or address as an argument.
+
+If the command's description does not specify what value it is, default to constant value.
+
+If the command's description specifies that it uses "either an argument value or a fixed value", then it accepts either a RAM address, and get the "variable value" from there, or a constant value.
+Due to how the commands are set-up, you cannot use fixed values that equal to the RAM address values that land on variable range. If you really want to use them, you'll have to use raw hex values (you can always check what command is what hex value in ScriptCommands.asm).
+Another limitation, due to how the game diffirentiates between variables and fixed values, is that you cannot use a fixed value between $8000 and $FFFF.
+(The high byte big 7 is used to tell the game that it should fetch a variable value.)
+
+######################################################################################
+###################SCRIPTING LIMITATION
+
+Pocket Love used a 16-bit offset for scripting to keep track of where the execution is happening within it. Pocket Love 2 uses an 8-bit offset, which means the script is capped to using 256 bytes.
+However, taking a branch will set script's new base and reset the offset counter.
+If you're making a lengthy script where it is guaranteed to exceed the cap in case none of the conditional branches are taken, using a constant branch to reset the counter is a good idea.
+
+
+######################################################################################
+###################SCRIPTING BASICS
+
+These commands don't take much to understand and will be essential in having a good time.
+
+**SceneFadeIn**
+This will fade the scene in.
+
+(Command size: 1 byte)
+
+
+**SceneFadeOut**
+This will fade the scene out.
+This can used when you need to fade out and then fade in during the event (e.g. location change).
+If you just want to end the script with a fade out, use EndScene command.
+
+(Command size: 1 byte)
+
+
+**VariableSceneFadeIn**
+This command takes one argument, which is how long does it take to change palette for each fade phase, where 0 - instant, 1 - very fast, and the higher the value is, the longer it will take.
+5 is the value used by SceneFadeIn, so use that if you want a normal speed fade.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 2 bytes)
+
+
+**VariableSceneFadeOut**
+Similar to above, takes an argument that determines how fast the scene fades out.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 2 bytes)
+
+
+**LoadTextEntry**
+This command takes two arguments, the first argument is the text entry value, the second is the bank value from which the text entry will be obtained.
+The entry cannot be higher than $03FF. The text's bank cannot exceed $1F.
+Script execution stops until the text is processed.
+
+(Command size: 3 bytes)
+
+
+**LoadVariableTextEntry**
+This argument does not take any arguments, but requires DecisionVariable and VariableTextLoadingBank be set manually before executing this command.
+This can be used for a loop that processes text entries in a range without using LoadTextEntry multiple times.
+
+Note: Using variable text entry also enables "automatic text" flag, which checks for CurrentSave_CDLinkFlag, to make text parse on its own.
+The timing of the text must be set with GetAutomaticTextTiming command. This can be overcome by preserving CD flag and restoring it later.
+
+(Command size: 1 bytes)
+
+
+**Sleep**
+This command is used to halt script's processing for a specified amount of frames. The argument can be between 1 and 255 (decimal, or $FF hexadecimal).
+Can be used for automatic scenes.
+
+(Command size: 2 bytes)
+
+
+**ExecuteSubScript**
+This command executes a subscript. You can define a subscript that can be reused multiple times.
+
+(Command size: 3 bytes)
+
+
+**EndSubscript**
+This command ends the execution of the subscript and returns to the main script.
+
+(Command size: 1 byte)
+
+
+**EndScript**
+This command ends the main script.
+
+(Command size: 1 byte)
+
+
+**EndScene**
+Fades out and ends the main script.
+
+(Command size: 1 byte)
+
+
+######################################################################################
+###################CHARACTER MANIPULATION
+
+**LoadCharacter**
+This command loads and displays a character with set parameters.
+First argument is the character you're trying to load.
+Second argument is the character's display value. It can only be the first four values, defined in an enum.
+Third argument is the character's expression.
+
+(Command size: 2 bytes)
+
+
+**LoadCharacter_CustomPos**
+Similar to previous command, except it also takes custom X and Y position arguments.
+
+(Command size: 4 bytes)
+
+
+**VariableLoadCharacter**
+Takes either a variable value or a fixed value, which is used to set the character value.
+
+(Command size: 3 bytes)
+
+
+**RemoveCharacter**
+Disables character display.
+Note that the previously loaded character is automatically removed if using LoadCharacter, so this command is not needed if you need to load a new character.
+
+(Command size: 1 byte)
+
+
+**UpdateCharacterEmote**
+Changes character's emote using an argument, which is.......... a character's emote. Who woulda guessed.
+
+(Command size: 2 bytes)
+
+
+**SetCharacterCoords**
+Changes character's position on-screen, with the two arguments being X and Y position.
+This command can be used to load the character in a different spot or move the character on screen if you execute this command repeatidly while using a variable.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 3 bytes)
+
+
+**FlipCharacterHorizontally**
+This command applies a horizontal flip on the character sprite.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 bytes)
+
+
+**AnimateCharacter**
+Uses an argument, animation ID, to animate character in particular way. Only used for hand sprites.
+
+(Command size: 2 bytes)
+
+
+######################################################################################
+###################SCENE MANIPULATION
+
+**LoadBackground**
+This command loads a backgroud via an argument. This should be done when the screen is not faded in, otherwise you may see graphical glitches.
+
+(Command size: 2 bytes)
+
+
+**LoadVariableBackground**
+This command loads a background using either a variable value or fixed value.
+
+(Command size: 3 bytes)
+
+
+**PlayMusic**
+This command takes an argument, which is the music value that will be played.
+
+(Command size: 2 bytes)
+
+
+**PlaySFX**
+This command takes an argument, which is the SFX value that will be played. Make funny noises with this one.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 2 bytes)
+
+
+######################################################################################
+###################VARIABLE MANIPULATION
+
+**ModifyVariable_Store16Bit**
+Performs a (variable) = (variable value or fixed value).
+Where (variable) is the first argument, (variable value or fixed value) is the second argument.
+Stores all 16-bit.
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_Add16Bit_Cap999**
+Performs a (variable) += (variable value or fixed value)
+
+Capped to 999. Good for player stats.
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_Add16Bit**
+Performs a (variable) += (variable value or fixed value)
+
+End result cannot exceed 32767. This is the limit for all variable manipulation commands.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_Sub16Bit**
+Performs a (variable) -= (variable value or fixed value)
+
+Accounts for underflow.
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_LogicalANDVar**
+Performs a logical AND to a (variable) with (variable value or fixed value)
+(variable) &= (variable value or fixed value)
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_MultiplyVar**
+Multiplies (variable) by (variable value or fixed value).
+(variable) *= (variable value or fixed value)
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_MultiplyVal**
+Multiplies (variable) by (variable value or fixed value).
+(variable value or fixed value) *= (variable)
+Where (variable) is the first argument and (variable value or fixed value) is the second argument.
+
+Yes, this is basically the same ModifyVariable_MultiplyVar. Vanilla game uses both commands.
+
+(Command size: 5 bytes)
+
+
+**ModifyVariable_Store8Bit**
+Performs a (variable) = (8-bit value).
+Where (variable) is the first argument, (8-bit value) is the second argument.
+Only stores to first 8 bits.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 4 bytes)
+
+
+**ModifyVariable_Add8Bit**
+Performs a (variable) += (8-bit value).
+Where (variable) is the first argument, (8-bit value) is the second argument.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 4 bytes)
+
+
+ModifyVariable_Sub8Bit
+Performs a (variable) -= (8-bit value).
+Where (variable) is the first argument, (8-bit value) is the second argument.
+
+Accounts for underflow.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 4 bytes)
+
+
+######################################################################################
+###################BRANCH INSTRUCTIONS
+
+**ScriptBranch**
+A constant branch, with the destination as an argument.
+
+(Command size: 3 bytes)
+
+
+**ScriptBranch_Equal8Bit**
+Conditional branch, checks if variable (argument 1) equals value (argument 2), and takes a branch if true (argument 3).
+Only compares the lower 8 bits.
+
+(Command size: 6 bytes)
+
+
+**ScriptBranch_Greater8Bit**
+Conditional branch, checks if variable (argument 1) is greater than value (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 6 bytes)
+
+
+**ScriptBranch_Less8Bit**
+Conditional branch, checks if variable (argument 1) is less than value (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 6 bytes)
+
+
+**ScriptBranch_NotEqual8Bit**
+Conditional branch, checks if variable (argument 1) is not equal to value (argument 2), and takes a branch if true (argument 3).
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 6 bytes)
+
+
+**ScriptBranch_Equal16Bit**
+Conditional branch, checks if variable (argument 1) equals value or variable (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 7 bytes)
+
+
+**ScriptBranch_Greater16Bit**
+Conditional branch, checks if variable (argument 1) is greater than value or variable (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 7 bytes)
+
+
+**ScriptBranch_Less16Bit**
+Conditional branch, checks if variable (argument 1) is less than value or variable (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 7 bytes)
+
+
+**ScriptBranch_NotEqual16Bit**
+Conditional branch, checks if variable (argument 1) is not equal to value or variable (argument 2), and takes a branch if true (argument 3).
+
+(Command size: 7 bytes)
+
+
+**DecisionBranches_3Branches**
+Takes a "decision variable" and takes a respective branch if that variable matches (e,g. it takes the first argument's branch if it is equals 0).
+The last branch is always just going forward, skipping the arguments. That means there are only two branch arguments
+
+(Command size: 5 bytes)
+
+
+**DecisionBranches_4Branches**
+Similar to above, but with three branch arguments.
+
+(Command size: 7 bytes)
+
+
+**DecisionBranches_5Branches**
+Five branches with 4 arguments.
+
+(Command size: 9 bytes)
+
+
+**DecisionBranches_6Branches**
+I think you get the idea behind this one. 5 arguments, with the sixth branch skipping over arguments and going forward.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 11 bytes)
+
+
+**DecisionBranches_10Branches**
+Guess what, 9 arguments for 10 branches.
+
+(Command size: 19 bytes)
+
+
+######################################################################################
+###################MESSAGE BOX MANIPULATION
+
+**EnablePlayerChoice_2Options**
+Enables player choice with two options the player can pick between.
+
+The only argument is a fixed value which determines how the choices will affect the relationship with a character or characters.
+See "RelationshipModLookup_PlayerChoices_Add.asm", "RelationshipModLookup_PlayerChoices_Substract.asm" and "RelationshipModifiers.asm" for relationship modifiers that can be used.
+
+Make sure to leave blank space in the text for the cursor sprite, so it doesn't look like it overlaps the text.
+
+(Command size: 3 bytes)
+
+
+**EnablePlayerChoice_3Options**
+Same as above, but makes the player choose between 3 different choices instead of 2. Same argument and notes as before.
+
+(Command size: 3 bytes)
+
+
+**ClearMessageBox**
+As the name implies, the message box gets cleared when encountering command.
+The text handling can clear message box on its own, making this command limited in use.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+######################################################################################
+###################MISC COMMANDS
+
+**LoadScript**
+Loads a different script entry from the current one, with the argument being either a variable value or fixed value.
+
+(Command size: 3 bytes)
+
+
+**InviteCharacterForADate**
+Used in the walking out event, when the player decided to invite someone. Bring the character and then item selection that can affect the chances of that someone coming.
+
+(Command size: 1 byte)
+
+
+**IncrementWentToDateSpotCounter**
+Increases the date spot counter for current character and current spot.
+
+(Command size: 1 byte)
+
+
+**DateSpotCountCheck**
+Compares the amount of times the player went to current date spot against the total amount of dates for current character. Outputs DecisionVariable, where 0 - did not go to this spot too many times, 1 - did.
+
+(Command size: 1 byte)
+
+
+**HandlePhotoshoot**
+Handles photoshoot process, which includes selecting the border, the little scene of taking the photo, and storing the photo.
+
+(Command size: 1 byte)
+
+
+**MarkGoodEnding**
+Sets a flag in an array that the player got a good ending, with an argument being an offset for that array (character, whos good ending has been obtained).
+Also checks if the player got a good ending for all characters, and outputs DecisionVariable, 0 - didn't get all good endings, 1 - got all good endings.
+
+(Command size: 2 byte)
+
+
+**MaybeMakeIntroSkippable**
+This is only used in the intro to make the text unskippable to sync in with the separate CD audio.
+
+(Command size: 1 byte)
+
+
+**WaitForAButton**
+Waits for the player to press A. This fucntionality is generally relegated to text system, making this of limited use.
+
+(Command size: 1 byte)
+
+
+**ClearTilemap**
+Clears the tilemap, removing status bar, backround and message box. This can be useful for scenes where you don't want status bar and message box. In the game, used for credits.
+
+(Command size: 1 byte)
+
+
+**ClearTilemapAlt**
+Similar to above, the difference is currently not fully understood.
+
+(Command size: 1 byte)
+
+
+**RandomizeDecision**
+This command randomizes DecisionVariable, with an 8-bit argument being the range max.
+
+(Command size: 2 byte)
+
+
+**StrengthCheck**
+This command performs a check against player's "strength", which is a combination of energy and fit stat. Accepts an argument, which is the check's difficulty, from easiest to hardest, from 0 to 2.
+Sets respective sports-related variable in case player succeeds or fails.
+
+(Command size: 2 byte)
+
+
+**GetHighestRelationshipCharacter**
+Gets Nth character with hightest relationship value, with the argument being character's placement (e.g. 0 - number 1, 3 - number 4 and so on)
+
+(Command size: 2 byte)
+
+
+**GetTotalDateCount**
+Calculates a total amount of dates the player went with the character, with the argument being said character. The result is stored in DecisionVariable.
+
+(Command size: 2 byte)
+
+
+**RefreshCashDisplay**
+Updates player's cash display on the status bar. Can be used for scripts that affect CurrentSave_Cash.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+**GetAutomaticTextTiming**
+Gets an argument, which is an ID of a timing for automatic text, then every time the game loads a text entry, waits for that amount of frames, which also depends on wether the game is played on a Super Game Boy.
+
+(Command size: 2 byte)
+
+
+**Debug_VariableEditor**
+This command enables a debug function that allows you to edit variables.
+
+At the bottom, there are two numbers. First, a variable is selected, from 0 to 299, move between digits with left and right, and increase or decrease by 1 with up and down.
+Pressing A will move the cursor to the value editor. Same controls as before, the value is limited to 32767.
+Pressing A will end the debug function. Pressing B will go back to the variable selector and saves the modified variable value. This can be used to modify multiple variables.
+Note that ending the debug will not erase the editor, persisting through further scripting (unless there's a transition).
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+**Debug_ExpandedVariableEditor**
+Works largely the same as the previous command, except it adds a script value that can be edited, which is selected first, on the bottom-left.
+However, changing it doesn't appear to have any effect as-is. The script ID is set, but it requires re-entering the script processing loop, with the appropriate flag not being set by default.
+
+Just like with the previous command, the editor will not get erased automatically after ending the function.
+
+(Command size: 1 byte)
+
+
+**DoNothing**
+This command is functionally useless. Likely a template for a command that didn't use any arguments.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+**LoadScriptAlt**
+This is very similar to LoadScript command, the difference is currently not understood.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 3 byte)
+
+
+**RemoveCharacterDUPE**
+A duplicate of RemoveCharacter command.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+**SetCharacterCoordsDUPE**
+A duplicate of SetCharacterCoords command.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 3 byte)
+
+
+**Debug_VariableEditorDUPE**
+A duplicate of Debug_VariableEditor.
+
+!!!!This command is not used in vanilla game!!!!
+
+(Command size: 1 byte)
+
+
+######################################################################################
+###################THE END
+
+I hope this was a useful resource in understanding the different script commands and their functionality. I wish you happy researching or scripting!
+
+If there are any corrections or questions, please let me know (RussianManSMWC via Discord or by creating an issue on Github).

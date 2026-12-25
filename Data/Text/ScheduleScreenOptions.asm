@@ -1,0 +1,97 @@
+;names of the options that can be selected at schedule screen. activities and others
+;the pointers are separated from left to right, from top to bottom and into 3 pages
+ScheduleScreen_OptionNames_05_6423:
+;page 1
+;top
+dw ScheduleScreenOption_Study_05_6453
+dw ScheduleScreenOption_Grooming_05_6459
+dw ScheduleScreenOption_Karaoke_05_645F
+dw ScheduleScreenOption_Game_05_6465
+
+;bottom
+dw ScheduleScreenOption_Relax_05_646B
+dw ScheduleScreenOption_Club_05_6471
+dw ScheduleScreenOption_Job_05_6477
+dw ScheduleScreenOption_NextPage_05_647D
+
+;page 2
+;top
+dw ScheduleScreenOption_PreviousPage_05_6483
+dw ScheduleScreenOption_GoOut_05_6489
+dw ScheduleScreenOption_PhoneCall_05_648F
+dw ScheduleScreenOption_NextPage_05_647D
+
+;bottom (second page does not have bottom options, blank placeholders)
+dw ScheduleScreenOption_DUMMY_05_6495
+dw ScheduleScreenOption_DUMMY_05_6495
+dw ScheduleScreenOption_DUMMY_05_6495
+dw ScheduleScreenOption_DUMMY_05_6495
+
+;page 3
+;top
+dw ScheduleScreenOption_PreviousPage_05_6483
+dw ScheduleScreenOption_Relationships_05_649B
+dw ScheduleScreenOption_Info_05_64A1
+dw ScheduleScreenOption_Calendar_05_64A7
+
+dw ScheduleScreenOption_Album_05_64AD
+dw ScheduleScreenOption_Save_05_64B3
+dw ScheduleScreenOption_Options_05_64B9
+dw ScheduleScreenOption_Exit_05_64BF
+
+ScheduleScreenOption_Study_05_6453:
+ScheduleScreenOptionNameEntry "べんきょう"
+
+ScheduleScreenOption_Grooming_05_6459:
+ScheduleScreenOptionNameEntry "みだしなみ"
+
+ScheduleScreenOption_Karaoke_05_645F:
+ScheduleScreenOptionNameEntry "からおけ"
+
+ScheduleScreenOption_Game_05_6465:
+ScheduleScreenOptionNameEntry "げ~む"
+
+ScheduleScreenOption_Relax_05_646B:
+ScheduleScreenOptionNameEntry "りらっくす"
+
+ScheduleScreenOption_Club_05_6471:
+ScheduleScreenOptionNameEntry "くらぶ"
+
+ScheduleScreenOption_Job_05_6477:
+ScheduleScreenOptionNameEntry "あるばいと"
+
+ScheduleScreenOption_NextPage_05_647D:
+ScheduleScreenOptionNameEntry "つぎへ"
+
+ScheduleScreenOption_PreviousPage_05_6483:
+ScheduleScreenOptionNameEntry "もどる"
+
+ScheduleScreenOption_GoOut_05_6489:
+ScheduleScreenOptionNameEntry "でかける"
+
+ScheduleScreenOption_PhoneCall_05_648F:
+ScheduleScreenOptionNameEntry "れんらく"
+
+ScheduleScreenOption_DUMMY_05_6495:
+ScheduleScreenOptionNameEntry "" ;empty "placeholder"/unused
+
+ScheduleScreenOption_Relationships_05_649B:
+ScheduleScreenOptionNameEntry "こ~ゆ~"
+
+ScheduleScreenOption_Info_05_64A1:
+ScheduleScreenOptionNameEntry "じょうほう"
+
+ScheduleScreenOption_Calendar_05_64A7:
+ScheduleScreenOptionNameEntry "よてい"
+
+ScheduleScreenOption_Album_05_64AD:
+ScheduleScreenOptionNameEntry "あるばむ"
+
+ScheduleScreenOption_Save_05_64B3:
+ScheduleScreenOptionNameEntry "ほぞん"
+
+ScheduleScreenOption_Options_05_64B9:
+ScheduleScreenOptionNameEntry "おぷしょん"
+
+ScheduleScreenOption_Exit_05_64BF:
+ScheduleScreenOptionNameEntry "しゅうりょう"
